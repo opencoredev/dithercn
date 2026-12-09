@@ -153,4 +153,32 @@ const proxy = (request: NextRequest, event: NextFetchEvent) => {
   return response;
 };
 
+export const config = {
+  matcher: [
+    // Versioned APIs, rate-limit headers, and agent/CLI install telemetry.
+    "/api/:path*",
+    "/r/:path*",
+    "/.well-known/:path*",
+    "/openapi.json",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/skills/:path*",
+    // Explicit `.md` routes (docs, trust pages, /SKILL.md, /llms.md/content.md).
+    "/((?!_next/|ingest(?:/|$)|og(?:/|$)|catalog-capture(?:/|$)).*\\.md)",
+    // Content-negotiated Markdown on pages only, skipping assets, PostHog
+    // /ingest, Next internals, and normal HTML/RSC browser traffic.
+    {
+      has: [
+        {
+          key: "accept",
+          type: "header",
+          value: ".*text/(?:markdown|x-markdown|plain).*",
+        },
+      ],
+      source:
+        "/((?!_next/|ingest(?:/|$)|og(?:/|$)|catalog-capture(?:/|$)|api/|r/|\\.well-known/|llms\\.md/|.*\\.[a-zA-Z0-9]+$).*)",
+    },
+  ],
+};
+
 export default proxy;
