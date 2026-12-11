@@ -40,14 +40,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Next.js build cache
-        uses: actions/cache@v4
-        with:
-          path: .next/cache
-          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('app/**', 'components/**', 'content/**', 'registry/**', 'examples/**', 'lib/**', 'hooks/**', 'constants/**', 'styles/**') }}
-          restore-keys: |
-            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-
       - name: Build
         env:
           NEXT_TELEMETRY_DISABLED: 1
