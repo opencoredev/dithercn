@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   lint-and-format:
-    runs-on: tenki-standard-medium-4c-8g
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -31,7 +32,8 @@ jobs:
         run: pnpm test
 
   typecheck:
-    runs-on: tenki-standard-medium-4c-8g
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
