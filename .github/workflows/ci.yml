@@ -32,7 +32,7 @@ jobs:
         run: pnpm test
 
   typecheck:
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-large' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
