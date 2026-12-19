@@ -100,8 +100,11 @@ export const useFrameLoop = (
   { target, enabled = true, fps = 30, stillTime = 0 }: FrameLoopOptions = {}
 ): FrameLoopState => {
   const callbackRef = useRef(callback);
+  // Changing the cap must keep the running loop's previous draw time.
+  const intervalRef = useRef(0);
   useEffect(() => {
     callbackRef.current = callback;
+    intervalRef.current = 1000 / Math.max(1, fps);
   });
 
   const reducedMotion = usePrefersReducedMotion();
@@ -114,14 +117,14 @@ export const useFrameLoop = (
   const timeRef = useRef(0);
 
   useEffect(() => {
-    if (isStatic) {
+    // Reduced motion can take over while a disabled animation is holding a frame.
+    if (reducedMotion || !enabled) {
       callbackRef.current(stillTime, 0);
       return;
     }
     if (!isRunning) {
       return;
     }
-    const interval = 1000 / Math.max(1, fps);
     let frame = 0;
     let lastTick = performance.now();
     let lastDraw = -Infinity;
@@ -131,7 +134,7 @@ export const useFrameLoop = (
       lastTick = now;
       timeRef.current += delta;
       // A small tolerance so 60Hz screens hit 30fps evenly.
-      if (now - lastDraw >= interval - 2) {
+      if (now - lastDraw >= intervalRef.current - 2) {
         const sinceDraw = Math.min((now - lastDraw) / 1000, MAX_DELTA);
         lastDraw = now;
         callbackRef.current(timeRef.current, sinceDraw);
@@ -139,7 +142,7 @@ export const useFrameLoop = (
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isStatic, isRunning, fps, stillTime]);
+  }, [reducedMotion, enabled, isRunning, stillTime]);
 
   if (isStatic) {
     return "static";
